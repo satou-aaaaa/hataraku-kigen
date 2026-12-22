@@ -69,7 +69,7 @@ const NEVER = {};
   const total = Object.values(seen).reduce((a, s) => a + s.size, 0), few = G.KINDS.filter((k) => seen[k.id].size < 12).map((k) => `${k.id}:${seen[k.id].size}`);
   check("問題の数：全部で300通り以上・どの種類も12通り以上（好きなだけ遊んでも同じ問題が続かない。game-dev.md F6）", total >= 300 && few.length === 0, `${total}通り ${few.join(",")}`);
   { // 上級は前の日の上級と同じ種類を避ける（目安 15% 以下）。2026-12-24 より前の日は前のやり方のまま。むずかしい種類を足した 2026-12-25 の翌日（12-26）から数える（足す前は6〜7種類で 20〜32% だった）
-    const D0 = Date.parse("2026-12-26T00:00:00Z"); let same = 0, tot = 0, prev = null;
+    const D0 = Date.parse("2026-12-26T00:00:00Z"); let same = 0, tot = 0, prev = G.hardTags("2026-12-25").map((t) => t.split("|")[0]);
     for (let i = 0; i < 56; i++) { const d = new Date(D0 + i * 864e5).toISOString().slice(0, 10), ks = G.hardTags(d).map((t) => t.split("|")[0]); if (new Set(ks).size !== 3) same += 99; if (prev) for (const k of ks) { tot++; if (prev.includes(k)) same++; } prev = ks; }
     check(`上級：12-26 から8週間、前の日の上級と同じ種類の割合が15%以下（${same}/${tot}）。むずかしい種類は8つ以上`, same / tot <= 0.15 && G.kindsOf(2, "2026-12-26").length >= 8, `${same}/${tot}`);
   }
