@@ -30,7 +30,7 @@ const TB = {
   kaigo: ["93日", "yasumi", "育児・介護休業法 第11条"], zangyo: ["1か月", "yasumi", "育児・介護休業法 第16条の8"],
   muki: ["5年", "seikyu", "労働契約法 第18条"], kuhaku: ["6か月", "seikyu", "労働契約法 第18条"], kinpin: ["7日", "seikyu", "労働基準法 第23条"],
   hosho: ["2年", "seikyu", "労働基準法 第115条"], uchikiri: ["3年", "seikyu", "労働基準法 第81条"], "ikukyu-jogai": ["1年", "seikyu", "育児・介護休業法 第6条"],
-
+  "ikukyu-moushide": ["1か月", "yasumi", "育児・介護休業法 第6条"], "kaigo-moushide": ["14日", "yasumi", "育児・介護休業法 第12条"],
 };
 // 期間の並び（短い順）
 const ORDER = ["7日", "14日", "30日", "1か月", "6週間", "8週間", "93日", "6か月", "1年", "2年", "3年", "5年"];
@@ -68,12 +68,12 @@ const NEVER = {};
   check(`問題：${G.KINDS.length}種類×${N}問で、選び肢（やさしい3・ほか4）・答えは1つ・答えと系統が資料の表どおり・出典がある`.replace("答えと系統が資料", "答えと系統が条文"), Object.keys(bad).length === 0, JSON.stringify(bad));
   const total = Object.values(seen).reduce((a, s) => a + s.size, 0), few = G.KINDS.filter((k) => seen[k.id].size < 12).map((k) => `${k.id}:${seen[k.id].size}`);
   check("問題の数：全部で300通り以上・どの種類も12通り以上（好きなだけ遊んでも同じ問題が続かない。game-dev.md F6）", total >= 300 && few.length === 0, `${total}通り ${few.join(",")}`);
-  { // 上級は前の日の上級と同じ種類を避ける（目安 15% 以下）。2026-12-24 より前の日は前のやり方のまま
-    const D0 = Date.parse("2026-12-24T00:00:00Z"); let same = 0, tot = 0, prev = null;
+  { // 上級は前の日の上級と同じ種類を避ける（目安 15% 以下）。2026-12-24 より前の日は前のやり方のまま。むずかしい種類を足した 2026-12-25 の翌日（12-26）から数える（足す前は6〜7種類で 20〜32% だった）
+    const D0 = Date.parse("2026-12-26T00:00:00Z"); let same = 0, tot = 0, prev = G.hardTags("2026-12-25").map((t) => t.split("|")[0]);
     for (let i = 0; i < 56; i++) { const d = new Date(D0 + i * 864e5).toISOString().slice(0, 10), ks = G.hardTags(d).map((t) => t.split("|")[0]); if (new Set(ks).size !== 3) same += 99; if (prev) for (const k of ks) { tot++; if (prev.includes(k)) same++; } prev = ks; }
-    check(`上級：前の日の上級と同じ種類の割合が15%以下（種類が8以下のゲームは35%以下。${same}/${tot}）`, same / tot <= (G.kindsOf(2).length <= 8 ? 0.35 : 0.15), `${same}/${tot}`);
+    check(`上級：12-26 から8週間、前の日の上級と同じ種類の割合が15%以下（${same}/${tot}）。むずかしい種類は8つ以上`, same / tot <= 0.15 && G.kindsOf(2, "2026-12-26").length >= 8, `${same}/${tot}`);
   }
-  check("問題：種類は20（やさしい6・ふつう8・むずかしい6）・表の種類と同じ", G.KINDS.length === 20 && [0, 1, 2].map((l) => G.kindsOf(l).length).join() === "6,8,6" && Object.keys(TB).length === 20);
+  check("問題：種類は22（やさしい6・ふつう8・むずかしい8）・表の種類と同じ", G.KINDS.length === 22 && [0, 1, 2].map((l) => G.kindsOf(l).length).join() === "6,8,8" && Object.keys(TB).length === 22);
   check("答えは7の期限とも出る・選び肢のもとの一覧（LEVELS）は短い順（画面の選び肢はわざと混ぜる）", ORDER.every((o) => G.KINDS.some((k) => k.ans === o)) && JSON.stringify(G.LEVELS) === JSON.stringify(ORDER));
   check("2段目は3つ（やとう・やめる／休みと休業／契約と請求）とも答えに出る", Object.keys(G.GROUPS).join() === "yatou,yasumi,seikyu" && Object.keys(G.GROUPS).every((g) => G.KINDS.some((k) => k.grp === g)));
   check("罰則・お金の額は出さない（説明に入れない）", !G.KINDS.some((k) => /円|罰金|罰則|懲役|過料/.test(k.why + k.key + k.look)));
